@@ -1,0 +1,214 @@
+<div style="
+  min-height: calc(100vh - 64px);
+  background: #080810;
+  color: white;
+  font-family: system-ui, -apple-system, sans-serif;
+">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 48px 24px;">
+
+        <!-- Título -->
+        <div style="margin-bottom: 40px;">
+            <h1 style="font-size: 36px; font-weight: 900; margin: 0 0 8px; letter-spacing: -1px;">Items</h1>
+            <p style="color: #4B5563; margin: 0; font-size: 15px;">Explore all items from the Pokémon universe</p>
+        </div>
+
+        <!-- Filtros por categoria -->
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 36px;">
+            @for (cat of categories; track cat.id) {
+            <button (click)="selectCategory(cat)" style="
+          padding: 8px 18px;
+          border-radius: 10px;
+          border: 1px solid rgba(255,255,255,0.1);
+          background: rgba(255,255,255,0.04);
+          color: #9CA3AF;
+          font-size: 13px;
+          font-weight: 600;
+          cursor: pointer;
+          font-family: inherit;
+          transition: all 0.2s;
+        " [style.background]="selectedCategory?.id === cat.id ? 'rgba(250,204,21,0.12)' : 'rgba(255,255,255,0.04)'"
+                [style.borderColor]="selectedCategory?.id === cat.id ? 'rgba(250,204,21,0.4)' : 'rgba(255,255,255,0.1)'"
+                [style.color]="selectedCategory?.id === cat.id ? '#FACC15' : '#9CA3AF'"
+                (mouseenter)="asEl($event.target).style.color='white'; asEl($event.target).style.borderColor='rgba(255,255,255,0.3)'"
+                (mouseleave)="onCategoryLeave($event)">
+                {{ cat.emoji }} {{ cat.label }}
+            </button>
+            }
+        </div>
+
+        <!-- Loading -->
+        @if (loading) {
+        <div style="display: flex; align-items: center; justify-content: center; padding: 80px 0; gap: 12px;">
+            <div
+                style="width: 8px; height: 8px; border-radius: 50%; background: #FACC15; animation: pulse 1s infinite;">
+            </div>
+            <span style="color: #4B5563; font-size: 15px;">Loading items...</span>
+        </div>
+        }
+
+        <!-- Grid de itens -->
+        @if (!loading && items.length > 0) {
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;">
+            @for (item of items; track item.name) {
+            <div style="
+          border-radius: 16px;
+          border: 1px solid rgba(255,255,255,0.07);
+          background: rgba(255,255,255,0.03);
+          padding: 20px 16px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 12px;
+          cursor: pointer;
+          transition: all 0.2s;
+          text-align: center;
+        " (click)="openItem(item)"
+                (mouseenter)="asEl($event.currentTarget).style.background='rgba(255,255,255,0.07)'; asEl($event.currentTarget).style.transform='translateY(-2px)'; asEl($event.currentTarget).style.borderColor='rgba(255,255,255,0.15)'"
+                (mouseleave)="asEl($event.currentTarget).style.background='rgba(255,255,255,0.03)'; asEl($event.currentTarget).style.transform='translateY(0)'; asEl($event.currentTarget).style.borderColor='rgba(255,255,255,0.07)'">
+                @if (item.sprite) {
+                <img [src]="item.sprite" [alt]="item.name"
+                    style="width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated;">
+                } @else {
+                <div
+                    style="width: 48px; height: 48px; border-radius: 10px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                    🎒</div>
+                }
+                <span style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.85); line-height: 1.3;">
+                    {{ item.name | titlecase }}
+                </span>
+            </div>
+            }
+        </div>
+
+        <!-- Paginação -->
+        <div style="display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 48px;">
+            <button (click)="prevPage()" [disabled]="currentPage === 0" style="
+          padding: 10px 24px;
+          border-radius: 12px;
+          border: 1px solid rgba(255,255,255,0.1);
+          background: rgba(255,255,255,0.05);
+          color: #9CA3AF;
+          font-size: 14px;
+          font-weight: 600;
+          cursor: pointer;
+          font-family: inherit;
+          transition: all 0.2s;
+          opacity: 1;
+        " [style.opacity]="currentPage === 0 ? '0.3' : '1'"
+                (mouseenter)="currentPage > 0 && (asEl($event.target).style.color='white')"
+                (mouseleave)="asEl($event.target).style.color='#9CA3AF'">
+                ← Prev
+            </button>
+
+            <span style="color: #4B5563; font-size: 14px;">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+
+            <button (click)="nextPage()" [disabled]="currentPage >= totalPages - 1" style="
+          padding: 10px 24px;
+          border-radius: 12px;
+          border: 1px solid rgba(255,255,255,0.1);
+          background: rgba(255,255,255,0.05);
+          color: #9CA3AF;
+          font-size: 14px;
+          font-weight: 600;
+          cursor: pointer;
+          font-family: inherit;
+          transition: all 0.2s;
+        " [style.opacity]="currentPage >= totalPages - 1 ? '0.3' : '1'"
+                (mouseenter)="currentPage < totalPages - 1 && (asEl($event.target).style.color='white')"
+                (mouseleave)="asEl($event.target).style.color='#9CA3AF'">
+                Next →
+            </button>
+        </div>
+        }
+
+    </div>
+</div>
+
+<!-- Modal de detalhe do item -->
+@if (selectedItem) {
+<div style="
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  " (click)="closeItem()">
+    <div style="
+      background: #0f0f1e;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      padding: 40px;
+      max-width: 480px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    " (click)="$event.stopPropagation()">
+        <!-- Header do modal -->
+        <div style="display: flex; align-items: center; gap: 20px;">
+            @if (selectedItem.sprite) {
+            <img [src]="selectedItem.sprite" [alt]="selectedItem.name"
+                style="width: 80px; height: 80px; object-fit: contain; image-rendering: pixelated;">
+            }
+            <div>
+                <h2
+                    style="font-size: 28px; color:#9CA3AF; font-weight: 900; margin: 0 0 6px; text-transform: capitalize;">
+                    {{ selectedItem.name | titlecase }}
+                </h2>
+                <span style="
+          font-size: 12px;
+          padding: 4px 12px;
+          border-radius: 6px;
+          background: rgba(250,204,21,0.1);
+          color: #FACC15;
+          border: 1px solid rgba(250,204,21,0.2);
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+        ">{{ selectedItem.category }}</span>
+            </div>
+        </div>
+
+        <!-- Separador -->
+        <div style="height: 1px; background: rgba(255,255,255,0.06);"></div>
+
+        <!-- Custo -->
+        @if (selectedItem.cost > 0) {
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="color: #4B5563; font-size: 13px; text-transform: uppercase; letter-spacing: 2px;">Cost</span>
+            <span style="font-size: 16px; font-weight: 700; color: #FACC15;">{{ selectedItem.cost | number }} ₽</span>
+        </div>
+        }
+
+        <!-- Descrição -->
+        @if (selectedItem.effect) {
+        <div>
+            <p
+                style="color: #4B5563; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 10px;">
+                Effect</p>
+            <p style="color: rgba(255,255,255,0.75); line-height: 1.7; font-size: 15px; margin: 0;">{{
+                selectedItem.effect }}</p>
+        </div>
+        }
+
+        <!-- Fechar -->
+        <button (click)="closeItem()" style="
+        margin-top: 8px;
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,0.1);
+        background: rgba(255,255,255,0.05);
+        color: #9CA3AF;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s;
+      " (mouseenter)="asEl($event.target).style.color='white'; asEl($event.target).style.background='rgba(255,255,255,0.1)'"
+            (mouseleave)="asEl($event.target).style.color='#9CA3AF'; asEl($event.target).style.background='rgba(255,255,255,0.05)'">
+            Close
+        </button>
+    </div>
+</div>
+}

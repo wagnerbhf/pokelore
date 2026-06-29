@@ -1,0 +1,100 @@
+<div class="min-h-screen bg-[#080810] text-white flex flex-col items-center">
+
+    <!-- Pokébola decorativa de fundo -->
+    <div
+        class="fixed inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.03] overflow-hidden">
+        <div class="w-[700px] h-[700px] rounded-full border-[60px] border-white relative">
+            <div class="absolute inset-0 flex flex-col">
+                <div class="flex-1 bg-white rounded-t-full"></div>
+                <div class="h-[60px] bg-white relative flex items-center justify-center">
+                    <div class="w-[100px] h-[100px] rounded-full bg-[#080810] border-[20px] border-white z-10"></div>
+                </div>
+                <div class="flex-1 rounded-b-full"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteúdo principal -->
+    <main class="relative z-10 w-full max-w-3xl px-6 py-20 flex flex-col items-center gap-20">
+
+        <!-- Hero -->
+        <section class="text-center flex flex-col items-center gap-6">
+            <div class="flex items-center gap-5">
+                <span class="text-5xl">⚡</span>
+                <h1 class="text-7xl font-black tracking-tight">
+                    <span class="text-yellow-400">POKE</span><span class="text-red-500">LORE</span>
+                </h1>
+                <span class="text-5xl">⚡</span>
+            </div>
+            <p class="text-gray-400 text-xl tracking-widest uppercase">Sua Pokédex Digital</p>
+            <div class="w-24 h-px bg-gradient-to-r from-transparent via-yellow-400 to-transparent mt-2"></div>
+        </section>
+
+        <!-- Busca -->
+        <section class="w-full flex flex-col items-center gap-4">
+            <div class="w-full flex gap-3">
+                <input type="text" [(ngModel)]="searchTerm" (keyup.enter)="searchPokemon()"
+                    placeholder="Nome ou número... ex: pikachu"
+                    class="flex-1 bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-lg text-white placeholder-gray-600 outline-none focus:border-yellow-400/60 focus:bg-white/8 transition-all" />
+                <button (click)="searchPokemon()"
+                    class="px-8 py-4 bg-red-600 hover:bg-red-500 rounded-2xl font-bold text-lg transition-all active:scale-95 whitespace-nowrap">
+                    Buscar
+                </button>
+            </div>
+        </section>
+
+        <!-- Resultado -->
+        @if (pokemon) {
+        <section class="w-full">
+            <div class="relative rounded-3xl overflow-hidden border border-white/10 bg-white/5 backdrop-blur-sm">
+
+                <!-- Faixa de cor do tipo -->
+                <div class="h-1.5 w-full" [style.background]="pokemon.color"></div>
+
+                <div class="p-10 flex flex-col md:flex-row items-center gap-10">
+
+                    <!-- Sprite -->
+                    <div class="flex-shrink-0 flex flex-col items-center gap-3">
+                        <div class="w-52 h-52 rounded-2xl flex items-center justify-center"
+                            [style.background]="pokemon.color + '18'">
+                            <img [src]="pokemon.sprite" [alt]="pokemon.name"
+                                class="w-44 h-44 drop-shadow-xl hover:scale-105 transition-transform duration-300">
+                        </div>
+                        <span class="text-gray-600 font-mono text-sm">#{{ pokemon.poke_id | number:'3.0-0' }}</span>
+                    </div>
+
+                    <!-- Info -->
+                    <div class="flex-1 flex flex-col gap-6 text-center md:text-left">
+                        <div>
+                            <h2 class="text-5xl font-black capitalize">{{ pokemon.name }}</h2>
+                        </div>
+
+                        <div class="flex gap-3 justify-center md:justify-start flex-wrap">
+                            @for (type of pokemon.types; track type) {
+                            <span class="px-5 py-2 rounded-xl text-sm font-bold uppercase tracking-wider"
+                                [style.background]="pokemon.color + '33'" [style.color]="pokemon.color"
+                                [style.border]="'1px solid ' + pokemon.color + '55'">
+                                {{ type }}
+                            </span>
+                            }
+                        </div>
+
+                        <button (click)="goToDetail(pokemon.name)"
+                            class="mt-2 w-fit mx-auto md:mx-0 px-8 py-3 rounded-xl font-bold text-black transition-all hover:brightness-110 active:scale-95"
+                            [style.background]="pokemon.color">
+                            Ver ficha completa →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        }
+
+        @if (error) {
+        <section class="text-center py-10">
+            <p class="text-red-400 text-xl">{{ error }}</p>
+        </section>
+        }
+
+    </main>
+</div>

@@ -1,0 +1,322 @@
+<div style="
+  min-height: calc(100vh - 64px);
+  background: #080810;
+  color: white;
+  font-family: system-ui, -apple-system, sans-serif;
+">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 48px 24px;">
+
+        <div style="margin-bottom: 40px;">
+            <h1 style="font-size: 36px; font-weight: 900; margin: 0 0 8px; letter-spacing: -1px;">Moves</h1>
+            <p style="color: #4B5563; margin: 0; font-size: 15px;">All moves from the Pokémon universe</p>
+        </div>
+
+        <!-- Filtros por tipo -->
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 36px;">
+            @for (type of types; track type.name) {
+            <button (click)="selectType(type)" style="
+          padding: 6px 14px;
+          border-radius: 8px;
+          border: 1px solid rgba(255,255,255,0.08);
+          background: rgba(255,255,255,0.04);
+          color: #9CA3AF;
+          font-size: 12px;
+          font-weight: 700;
+          cursor: pointer;
+          font-family: inherit;
+          transition: all 0.2s;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+        " [style.background]="selectedType?.name === type.name ? type.color + '25' : 'rgba(255,255,255,0.04)'"
+                [style.borderColor]="selectedType?.name === type.name ? type.color + '60' : 'rgba(255,255,255,0.08)'"
+                [style.color]="selectedType?.name === type.name ? type.color : '#9CA3AF'"
+                (mouseenter)="asEl($event.target).style.borderColor = type.color + '50'; asEl($event.target).style.color = type.color"
+                (mouseleave)="onTypeLeave($event, type)">
+                {{ type.name }}
+            </button>
+            }
+        </div>
+
+        <!-- Filtro por categoria (físico/especial/status) -->
+        <div style="display: flex; gap: 8px; margin-bottom: 36px;">
+            @for (cat of damageClasses; track cat.id) {
+            <button (click)="selectClass(cat)" style="
+          padding: 8px 20px;
+          border-radius: 10px;
+          border: 1px solid rgba(255,255,255,0.08);
+          background: rgba(255,255,255,0.04);
+          color: #9CA3AF;
+          font-size: 13px;
+          font-weight: 600;
+          cursor: pointer;
+          font-family: inherit;
+          transition: all 0.2s;
+        " [style.background]="selectedClass?.id === cat.id ? cat.color + '20' : 'rgba(255,255,255,0.04)'"
+                [style.borderColor]="selectedClass?.id === cat.id ? cat.color + '50' : 'rgba(255,255,255,0.08)'"
+                [style.color]="selectedClass?.id === cat.id ? cat.color : '#9CA3AF'"
+                (mouseenter)="asEl($event.target).style.color = cat.color; asEl($event.target).style.borderColor = cat.color + '50'"
+                (mouseleave)="onClassLeave($event, cat)">
+                {{ cat.emoji }} {{ cat.label }}
+            </button>
+            }
+        </div>
+
+        <!-- Loading -->
+        @if (loading) {
+        <div style="display: flex; align-items: center; justify-content: center; padding: 80px 0; gap: 12px;">
+            <span style="color: #4B5563; font-size: 15px;">Loading moves...</span>
+        </div>
+        }
+
+        <!-- Tabela de moves -->
+        @if (!loading && moves.length > 0) {
+        <div style="
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.07);
+      overflow: hidden;
+    ">
+            <!-- Header da tabela -->
+            <div style="
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
+        padding: 14px 24px;
+        background: rgba(255,255,255,0.04);
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+        font-size: 11px;
+        font-weight: 700;
+        color: #4B5563;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      ">
+                <span>Name</span>
+                <span style="text-align: center;">Type</span>
+                <span style="text-align: center;">Class</span>
+                <span style="text-align: center;">Power</span>
+                <span style="text-align: center;">Accuracy</span>
+                <span style="text-align: center;">PP</span>
+            </div>
+
+            <!-- Linhas -->
+            @for (move of visibleMoves; track move.name; let odd = $odd) {
+            <div style="
+          display: grid;
+          grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
+          padding: 16px 24px;
+          border-bottom: 1px solid rgba(255,255,255,0.04);
+          align-items: center;
+          cursor: pointer;
+          transition: background 0.15s;
+        " [style.background]="odd ? 'rgba(255,255,255,0.015)' : 'transparent'" (click)="openMove(move)"
+                (mouseenter)="asEl($event.currentTarget).style.background='rgba(255,255,255,0.06)'"
+                (mouseleave)="asEl($event.currentTarget).style.background = odd ? 'rgba(255,255,255,0.015)' : 'transparent'">
+                <!-- Nome -->
+                <span style="font-weight: 700; color:#9CA3AF; font-size: 15px; text-transform: capitalize;">
+                    {{ move.name | titlecase }}
+                </span>
+
+                <!-- Tipo -->
+                <div style="display: flex; justify-content: center;">
+                    <span style="
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+          " [style.background]="getTypeColor(move.type) + '25'" [style.color]="getTypeColor(move.type)"
+                        [style.border]="'1px solid ' + getTypeColor(move.type) + '40'">
+                        {{ move.type }}
+                    </span>
+                </div>
+
+                <!-- Classe -->
+                <div style="display: flex; justify-content: center;">
+                    <span style="
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+          " [style.background]="getClassColor(move.damageClass) + '20'" [style.color]="getClassColor(move.damageClass)"
+                        [style.border]="'1px solid ' + getClassColor(move.damageClass) + '40'">
+                        {{ move.damageClass }}
+                    </span>
+                </div>
+
+                <!-- Power -->
+                <span style="text-align: center; font-family: monospace; font-size: 15px; font-weight: 700;"
+                    [style.color]="move.power ? '#FACC15' : '#374151'">
+                    {{ move.power || '—' }}
+                </span>
+
+                <!-- Accuracy -->
+                <span style="text-align: center; font-family: monospace; font-size: 15px;"
+                    [style.color]="move.accuracy ? 'rgba(255,255,255,0.7)' : '#374151'">
+                    {{ move.accuracy ? move.accuracy + '%' : '—' }}
+                </span>
+
+                <!-- PP -->
+                <span
+                    style="text-align: center; font-family: monospace; font-size: 15px; color: rgba(255,255,255,0.5);">
+                    {{ move.pp || '—' }}
+                </span>
+            </div>
+            }
+        </div>
+
+        <!-- Paginação -->
+        <div style="display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 40px;">
+            <button (click)="prevPage()" [disabled]="currentPage === 0" style="
+          padding: 10px 24px;
+          border-radius: 12px;
+          border: 1px solid rgba(255,255,255,0.1);
+          background: rgba(255,255,255,0.05);
+          color: #9CA3AF;
+          font-size: 14px;
+          font-weight: 600;
+          cursor: pointer;
+          font-family: inherit;
+          transition: all 0.2s;
+        " [style.opacity]="currentPage === 0 ? '0.3' : '1'"
+                (mouseenter)="currentPage > 0 && (asEl($event.target).style.color='white')"
+                (mouseleave)="asEl($event.target).style.color='#9CA3AF'">← Prev</button>
+
+            <span style="color: #4B5563; font-size: 14px;">
+                Page {{ currentPage + 1 }} of {{ totalPages }}
+                <span style="color: #1F2937; margin-left: 8px;">({{ totalMoves }} moves)</span>
+            </span>
+
+            <button (click)="nextPage()" [disabled]="currentPage >= totalPages - 1" style="
+          padding: 10px 24px;
+          border-radius: 12px;
+          border: 1px solid rgba(255,255,255,0.1);
+          background: rgba(255,255,255,0.05);
+          color: #9CA3AF;
+          font-size: 14px;
+          font-weight: 600;
+          cursor: pointer;
+          font-family: inherit;
+          transition: all 0.2s;
+        " [style.opacity]="currentPage >= totalPages - 1 ? '0.3' : '1'"
+                (mouseenter)="currentPage < totalPages - 1 && (asEl($event.target).style.color='white')"
+                (mouseleave)="asEl($event.target).style.color='#9CA3AF'">Next →</button>
+        </div>
+        }
+
+    </div>
+</div>
+
+<!-- Modal de detalhe do move -->
+@if (selectedMove) {
+<div style="
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  " (click)="closeMove()">
+    <div style="
+      background: #0f0f1e;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      padding: 40px;
+      max-width: 500px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    " (click)="$event.stopPropagation()">
+        <!-- Faixa de cor do tipo no topo -->
+        <div style="height: 3px; border-radius: 2px; margin: -40px -40px 0;"
+            [style.background]="getTypeColor(selectedMove.type)"></div>
+
+        <!-- Header -->
+        <div style="margin-top: 20px;">
+            <h2 style="font-size: 30px; color:#9CA3AF; font-weight: 900; margin: 0 0 12px; text-transform: capitalize;">
+                {{ selectedMove.name | titlecase }}
+            </h2>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <span style="
+          padding: 5px 14px; border-radius: 8px;
+          font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+        " [style.background]="getTypeColor(selectedMove.type) + '25'" [style.color]="getTypeColor(selectedMove.type)"
+                    [style.border]="'1px solid ' + getTypeColor(selectedMove.type) + '40'">
+                    {{ selectedMove.type }}
+                </span>
+                <span style="
+          padding: 5px 14px; border-radius: 8px;
+          font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+        " [style.background]="getClassColor(selectedMove.damageClass) + '20'"
+                    [style.color]="getClassColor(selectedMove.damageClass)"
+                    [style.border]="'1px solid ' + getClassColor(selectedMove.damageClass) + '40'">
+                    {{ selectedMove.damageClass }}
+                </span>
+            </div>
+        </div>
+
+        <div style="height: 1px; background: rgba(255,255,255,0.06);"></div>
+
+        <!-- Stats -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+            <div
+                style="text-align: center; padding: 16px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);">
+                <p
+                    style="color: #4B5563; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 8px;">
+                    Power</p>
+                <p style="font-size: 24px; font-weight: 900; margin: 0;"
+                    [style.color]="selectedMove.power ? '#FACC15' : '#374151'">
+                    {{ selectedMove.power || '—' }}
+                </p>
+            </div>
+            <div
+                style="text-align: center; padding: 16px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);">
+                <p
+                    style="color: #4B5563; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 8px;">
+                    Accuracy</p>
+                <p style="font-size: 24px; font-weight: 900; margin: 0; color: rgba(255,255,255,0.8);">
+                    {{ selectedMove.accuracy ? selectedMove.accuracy + '%' : '—' }}
+                </p>
+            </div>
+            <div
+                style="text-align: center; padding: 16px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);">
+                <p
+                    style="color: #4B5563; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 8px;">
+                    PP</p>
+                <p style="font-size: 24px; font-weight: 900; margin: 0; color: rgba(255,255,255,0.6);">
+                    {{ selectedMove.pp || '—' }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Descrição -->
+        @if (selectedMove.effect) {
+        <div>
+            <p
+                style="color: #4B5563; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 10px;">
+                Effect</p>
+            <p style="color: rgba(255,255,255,0.75); line-height: 1.7; font-size: 15px; margin: 0;">{{
+                selectedMove.effect }}</p>
+        </div>
+        }
+
+        <!-- Fechar -->
+        <button (click)="closeMove()" style="
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,0.1);
+        background: rgba(255,255,255,0.05);
+        color: #9CA3AF;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s;
+      " (mouseenter)="asEl($event.target).style.color='white'; asEl($event.target).style.background='rgba(255,255,255,0.1)'"
+            (mouseleave)="asEl($event.target).style.color='#9CA3AF'; asEl($event.target).style.background='rgba(255,255,255,0.05)'">
+            Close
+        </button>
+    </div>
+</div>
+}

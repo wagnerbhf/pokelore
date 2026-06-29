@@ -1,0 +1,634 @@
+﻿
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\app.config.ts
+========================================================================================================================
+
+import { ApplicationConfig } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideRouter(routes),
+    provideHttpClient()
+  ]
+};
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\app.html
+========================================================================================================================
+
+<router-outlet></router-outlet>
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\app.routes.ts
+========================================================================================================================
+
+import { Routes } from '@angular/router';
+import { HomeComponent } from './home/home';
+import { PokemonDetailComponent } from './pokemon-detail/pokemon-detail';  // â† ajuste aqui
+
+export const routes: Routes = [
+    { path: '', component: HomeComponent },
+    { path: 'pokemon/:name', component: PokemonDetailComponent },
+    { path: '**', redirectTo: '' }
+];
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\app.scss
+========================================================================================================================
+
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\app.spec.ts
+========================================================================================================================
+
+import { TestBed } from '@angular/core/testing';
+import { App } from './app';
+
+describe('App', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [App],
+    }).compileComponents();
+  });
+
+  it('should create the app', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    expect(app).toBeTruthy();
+  });
+
+  it('should render title', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, pokelore');
+  });
+});
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\app.ts
+========================================================================================================================
+
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet],
+  templateUrl: './app.html',
+  styleUrl: './app.scss'
+})
+export class App {
+  protected title = 'pokelore';
+}
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\core\models\pokemon.model.ts
+========================================================================================================================
+
+export interface Pokemon {
+    id: number;
+    name: string;
+    poke_id: string;
+    types: string[];
+    mainType: string;
+    color: string;
+    height: number;
+    weight: number;
+    stats: any;
+    abilities: string;
+    hiddenAbility: string;
+    sprite: string;
+    spriteShiny: string;
+    description: string;
+    isLegendary: boolean;
+    isMythical: boolean;
+}
+
+export interface TypeColor {
+    [key: string]: string;
+}
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\core\services\pokemon.service.ts
+========================================================================================================================
+
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+import { Pokemon } from '../models/pokemon.model';
+
+const BASE_URL = 'https://pokeapi.co/api/v2';
+
+@Injectable({
+    providedIn: 'root'
+})
+export class PokemonService {
+
+    private typeColors: { [key: string]: string } = {
+        fire: '#FF4500', water: '#1E90FF', grass: '#228B22',
+        electric: '#FFD700', psychic: '#FF69B4', ice: '#00CED1',
+        dragon: '#8A2BE2', dark: '#2F2F2F', fairy: '#FFB6C1',
+        normal: '#A8A878', fighting: '#C03028', poison: '#A040A0',
+        ground: '#E0C068', flying: '#A890F0', bug: '#A8B820',
+        rock: '#B8A038', ghost: '#705898', steel: '#B8B8D0',
+    };
+
+    constructor(private http: HttpClient) { }
+
+    getPokemon(nameOrId: string): Observable<Pokemon> {
+        return this.http.get<any>(`${BASE_URL}/pokemon/${nameOrId.toLowerCase()}`).pipe(
+            map(data => this.formatPokemon(data))
+        );
+    }
+
+    private formatPokemon(data: any): Pokemon {
+        const mainType = data.types[0].type.name;
+
+        return {
+            id: data.id,
+            name: data.name.charAt(0).toUpperCase() + data.name.slice(1),
+            poke_id: data.id.toString().padStart(3, '0'),
+            types: data.types.map((t: any) => t.type.name),
+            mainType: mainType,
+            color: this.typeColors[mainType] || '#FFFFFF',
+            height: data.height / 10,
+            weight: data.weight / 10,
+            stats: data.stats,
+            abilities: data.abilities
+                .filter((a: any) => !a.is_hidden)
+                .map((a: any) => a.ability.name)
+                .join(', '),
+            hiddenAbility: data.abilities.find((a: any) => a.is_hidden)?.ability.name || 'Nenhuma',
+            sprite: data.sprites.other['official-artwork'].front_default,
+            spriteShiny: data.sprites.other['official-artwork'].front_shiny,
+            description: '',
+            isLegendary: false,
+            isMythical: false
+        };
+    }
+
+    // Vamos adicionar mais mÃ©todos depois
+    getSpecies(name: string): Observable<any> {
+        return this.http.get(`${BASE_URL}/pokemon-species/${name.toLowerCase()}`);
+    }
+}
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\home\home.html
+========================================================================================================================
+
+<div class="min-h-screen bg-[#080810] text-white flex flex-col items-center">
+
+    <!-- PokÃ©bola decorativa de fundo -->
+    <div
+        class="fixed inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.03] overflow-hidden">
+        <div class="w-[700px] h-[700px] rounded-full border-[60px] border-white relative">
+            <div class="absolute inset-0 flex flex-col">
+                <div class="flex-1 bg-white rounded-t-full"></div>
+                <div class="h-[60px] bg-white relative flex items-center justify-center">
+                    <div class="w-[100px] h-[100px] rounded-full bg-[#080810] border-[20px] border-white z-10"></div>
+                </div>
+                <div class="flex-1 rounded-b-full"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ConteÃºdo principal -->
+    <main class="relative z-10 w-full max-w-3xl px-6 py-20 flex flex-col items-center gap-20">
+
+        <!-- Hero -->
+        <section class="text-center flex flex-col items-center gap-6">
+            <div class="flex items-center gap-5">
+                <span class="text-5xl">âš¡</span>
+                <h1 class="text-7xl font-black tracking-tight">
+                    <span class="text-yellow-400">POKE</span><span class="text-red-500">LORE</span>
+                </h1>
+                <span class="text-5xl">âš¡</span>
+            </div>
+            <p class="text-gray-400 text-xl tracking-widest uppercase">Sua PokÃ©dex Digital</p>
+            <div class="w-24 h-px bg-gradient-to-r from-transparent via-yellow-400 to-transparent mt-2"></div>
+        </section>
+
+        <!-- Busca -->
+        <section class="w-full flex flex-col items-center gap-4">
+            <div class="w-full flex gap-3">
+                <input type="text" [(ngModel)]="searchTerm" (keyup.enter)="searchPokemon()"
+                    placeholder="Nome ou nÃºmero... ex: pikachu"
+                    class="flex-1 bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-lg text-white placeholder-gray-600 outline-none focus:border-yellow-400/60 focus:bg-white/8 transition-all" />
+                <button (click)="searchPokemon()"
+                    class="px-8 py-4 bg-red-600 hover:bg-red-500 rounded-2xl font-bold text-lg transition-all active:scale-95 whitespace-nowrap">
+                    Buscar
+                </button>
+            </div>
+        </section>
+
+        <!-- Resultado -->
+        @if (pokemon) {
+        <section class="w-full">
+            <div class="relative rounded-3xl overflow-hidden border border-white/10 bg-white/5 backdrop-blur-sm">
+
+                <!-- Faixa de cor do tipo -->
+                <div class="h-1.5 w-full" [style.background]="pokemon.color"></div>
+
+                <div class="p-10 flex flex-col md:flex-row items-center gap-10">
+
+                    <!-- Sprite -->
+                    <div class="flex-shrink-0 flex flex-col items-center gap-3">
+                        <div class="w-52 h-52 rounded-2xl flex items-center justify-center"
+                            [style.background]="pokemon.color + '18'">
+                            <img [src]="pokemon.sprite" [alt]="pokemon.name"
+                                class="w-44 h-44 drop-shadow-xl hover:scale-105 transition-transform duration-300">
+                        </div>
+                        <span class="text-gray-600 font-mono text-sm">#{{ pokemon.poke_id | number:'3.0-0' }}</span>
+                    </div>
+
+                    <!-- Info -->
+                    <div class="flex-1 flex flex-col gap-6 text-center md:text-left">
+                        <div>
+                            <h2 class="text-5xl font-black capitalize">{{ pokemon.name }}</h2>
+                        </div>
+
+                        <div class="flex gap-3 justify-center md:justify-start flex-wrap">
+                            @for (type of pokemon.types; track type) {
+                            <span class="px-5 py-2 rounded-xl text-sm font-bold uppercase tracking-wider"
+                                [style.background]="pokemon.color + '33'" [style.color]="pokemon.color"
+                                [style.border]="'1px solid ' + pokemon.color + '55'">
+                                {{ type }}
+                            </span>
+                            }
+                        </div>
+
+                        <button (click)="goToDetail(pokemon.name)"
+                            class="mt-2 w-fit mx-auto md:mx-0 px-8 py-3 rounded-xl font-bold text-black transition-all hover:brightness-110 active:scale-95"
+                            [style.background]="pokemon.color">
+                            Ver ficha completa â†’
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        }
+
+        @if (error) {
+        <section class="text-center py-10">
+            <p class="text-red-400 text-xl">{{ error }}</p>
+        </section>
+        }
+
+    </main>
+</div>
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\home\home.scss
+========================================================================================================================
+
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\home\home.ts
+========================================================================================================================
+
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { PokemonService } from '../core/services/pokemon.service';
+
+@Component({
+  selector: 'app-home',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './home.html',
+  styleUrls: ['./home.scss']
+})
+export class HomeComponent {
+  searchTerm: string = '';
+  pokemon: any = null;
+  loading = false;
+  error = '';
+
+  constructor(
+    private pokemonService: PokemonService,
+    private router: Router
+  ) { }
+
+  searchPokemon() {
+    if (!this.searchTerm.trim()) return;
+
+    this.loading = true;
+    this.error = '';
+
+    this.pokemonService.getPokemon(this.searchTerm).subscribe({
+      next: (data) => {
+        this.pokemon = data;
+        this.loading = false;
+      },
+      error: () => {
+        this.error = 'PokÃ©mon nÃ£o encontrado!';
+        this.loading = false;
+      }
+    });
+  }
+
+  goToDetail(name: string) {
+    this.router.navigate(['/pokemon', name.toLowerCase()]);
+  }
+}
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\pokemon-detail\pokemon-detail.html
+========================================================================================================================
+
+<div class="min-h-screen bg-[#080810] text-white flex flex-col items-center">
+
+  <!-- Fundo sutil com a cor do tipo -->
+  <div class="fixed inset-0 pointer-events-none"
+    [style.background]="'radial-gradient(ellipse at top, ' + pokemon.color + '15 0%, transparent 60%)'">
+  </div>
+
+  <div class="relative z-10 w-full max-w-5xl px-6 py-12 flex flex-col gap-12">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between">
+      <a routerLink="/"
+        class="flex items-center gap-2 text-gray-400 hover:text-yellow-400 transition-colors text-sm font-medium tracking-wider uppercase">
+        â† Pokelore
+      </a>
+      <span class="text-gray-700 font-mono text-sm">#{{ pokemon.poke_id }}</span>
+    </header>
+
+    <!-- Corpo principal -->
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+
+      <!-- Coluna esquerda: sprite + nome -->
+      <div class="lg:col-span-2 flex flex-col gap-6">
+
+        <!-- Card do sprite -->
+        <div class="rounded-3xl border border-white/10 overflow-hidden" [style.background]="pokemon.color + '12'">
+          <div class="p-8 flex flex-col items-center gap-6">
+            <div class="relative">
+              <img [src]="pokemon.sprite" [alt]="pokemon.name"
+                class="w-56 h-56 drop-shadow-2xl hover:scale-105 transition-transform duration-500">
+              @if (pokemon.spriteShiny) {
+              <img [src]="pokemon.spriteShiny"
+                class="absolute -bottom-4 -right-4 w-24 h-24 opacity-60 hover:opacity-100 transition-opacity"
+                title="Forma shiny">
+              }
+            </div>
+
+            <div class="text-center">
+              <h1 class="text-5xl font-black capitalize">{{ pokemon.name }}</h1>
+              <div class="flex gap-2 justify-center mt-4 flex-wrap">
+                @for (type of pokemon.types; track type) {
+                <span class="px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-widest"
+                  [style.background]="pokemon.color + '30'" [style.color]="pokemon.color"
+                  [style.border]="'1px solid ' + pokemon.color + '50'">
+                  {{ type }}
+                </span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Linha separadora com a cor do tipo -->
+          <div class="h-px w-full"
+            [style.background]="'linear-gradient(to right, transparent, ' + pokemon.color + ', transparent)'"></div>
+
+          <!-- Dados fÃ­sicos -->
+          <div class="grid grid-cols-2 divide-x divide-white/5">
+            <div class="p-5 text-center">
+              <p class="text-gray-600 text-xs uppercase tracking-widest mb-1">Altura</p>
+              <p class="text-xl font-bold">{{ pokemon.height }} m</p>
+            </div>
+            <div class="p-5 text-center">
+              <p class="text-gray-600 text-xs uppercase tracking-widest mb-1">Peso</p>
+              <p class="text-xl font-bold">{{ pokemon.weight }} kg</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Habilidades -->
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-6 flex flex-col gap-4">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-gray-500">Habilidades</h3>
+          <p class="text-white/90">{{ pokemon.abilities }}</p>
+          @if (pokemon.hiddenAbility) {
+          <div class="flex items-center gap-2 mt-1">
+            <span
+              class="text-xs px-2 py-0.5 rounded-md bg-yellow-400/10 text-yellow-400 border border-yellow-400/20 font-bold uppercase tracking-wide">Oculta</span>
+            <span class="text-gray-400 text-sm">{{ pokemon.hiddenAbility }}</span>
+          </div>
+          }
+        </div>
+
+      </div>
+
+      <!-- Coluna direita: stats + descriÃ§Ã£o -->
+      <div class="lg:col-span-3 flex flex-col gap-6">
+
+        <!-- Stats -->
+        <div class="rounded-3xl border border-white/10 bg-white/5 p-8 flex flex-col gap-6">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-gray-500">Status Base</h3>
+
+          @for (stat of pokemon.stats; track stat.stat.name) {
+          <div class="flex flex-col gap-2">
+            <div class="flex justify-between items-baseline">
+              <span class="capitalize text-sm text-gray-400">{{ stat.stat.name.replace('-', ' ') }}</span>
+              <span class="font-mono font-bold text-sm" [style.color]="pokemon.color">{{ stat.base_stat }}</span>
+            </div>
+            <div class="h-2 bg-white/5 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-700"
+                [style.width.%]="(stat.base_stat / 150) * 100"
+                [style.background]="'linear-gradient(to right, ' + pokemon.color + '99, ' + pokemon.color + ')'">
+              </div>
+            </div>
+          </div>
+          }
+        </div>
+
+        <!-- DescriÃ§Ã£o -->
+        @if (species) {
+        <div class="rounded-3xl border border-white/10 bg-white/5 p-8 flex flex-col gap-4">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-gray-500">Sobre</h3>
+          <p class="text-gray-300 leading-relaxed text-[1.05rem]">{{ getDescription() }}</p>
+        </div>
+        }
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\pokemon-detail\pokemon-detail.scss
+========================================================================================================================
+
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\pokemon-detail\pokemon-detail.ts
+========================================================================================================================
+
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
+import { PokemonService } from '../core/services/pokemon.service';
+
+@Component({
+  selector: 'app-pokemon-detail',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './pokemon-detail.html',
+  styleUrls: ['./pokemon-detail.scss']
+})
+export class PokemonDetailComponent implements OnInit {
+  pokemon: any = null;
+  species: any = null;
+  loading = true;
+
+  constructor(
+    private route: ActivatedRoute,
+    private pokemonService: PokemonService
+  ) { }
+
+  ngOnInit() {
+    const name = this.route.snapshot.paramMap.get('name');
+    if (name) {
+      this.loadPokemon(name);
+    }
+  }
+
+  loadPokemon(name: string) {
+    this.pokemonService.getPokemon(name).subscribe(poke => {
+      this.pokemon = poke;
+
+      // Carrega descriÃ§Ã£o da espÃ©cie
+      this.pokemonService.getSpecies(name).subscribe(speciesData => {
+        this.species = speciesData;
+        this.loading = false;
+      });
+    });
+  }
+
+  getDescription(): string {
+    if (!this.species?.flavor_text_entries) return 'Sem descriÃ§Ã£o disponÃ­vel.';
+
+    // Tenta pt-BR primeiro
+    const ptEntry = this.species.flavor_text_entries.find((e: any) => e.language.name === 'pt-BR');
+    if (ptEntry?.flavor_text) {
+      return ptEntry.flavor_text.replace(/\n|\f/g, ' ');
+    }
+
+    // Depois inglÃªs
+    const enEntry = this.species.flavor_text_entries.find((e: any) => e.language.name === 'en');
+    return enEntry?.flavor_text?.replace(/\n|\f/g, ' ') || 'Sem descriÃ§Ã£o disponÃ­vel.';
+  }
+}
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\pokemon-list\pokemon-list.html
+========================================================================================================================
+
+<p>pokemon-list works!</p>
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\pokemon-list\pokemon-list.scss
+========================================================================================================================
+
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\app\pokemon-list\pokemon-list.ts
+========================================================================================================================
+
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-pokemon-list',
+  imports: [],
+  templateUrl: './pokemon-list.html',
+  styleUrl: './pokemon-list.scss',
+})
+export class PokemonList {
+
+}
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\index.html
+========================================================================================================================
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pokelore</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\main.ts
+========================================================================================================================
+
+import { bootstrapApplication } from '@angular/platform-browser';
+import { appConfig } from './app/app.config';
+import { App } from './app/app';
+
+bootstrapApplication(App, appConfig)
+  .catch((err) => console.error(err));
+
+
+========================================================================================================================
+Arquivo: C:\work\Angular\pokelore\src\styles.scss
+========================================================================================================================
+
+@use 'tailwindcss';
+
+/* Cores PokÃ©mon */
+:root {
+  --fire: #FF4500;
+  --water: #1E90FF;
+  --grass: #228B22;
+  --electric: #FFD700;
+  --psychic: #FF69B4;
+  --ice: #00CED1;
+  --dragon: #8A2BE2;
+  --dark: #2F2F2F;
+  --fairy: #FFB6C1;
+  --normal: #A8A878;
+  --fighting: #C03028;
+  --poison: #A040A0;
+  --ground: #E0C068;
+  --flying: #A890F0;
+  --bug: #A8B820;
+  --rock: #B8A038;
+  --ghost: #705898;
+  --steel: #B8B8D0;
+}
+

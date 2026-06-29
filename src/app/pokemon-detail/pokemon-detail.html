@@ -1,0 +1,118 @@
+<div class="min-h-screen bg-[#080810] text-white flex flex-col items-center">
+
+  <!-- Fundo sutil com a cor do tipo -->
+  <div class="fixed inset-0 pointer-events-none"
+    [style.background]="'radial-gradient(ellipse at top, ' + pokemon.color + '15 0%, transparent 60%)'">
+  </div>
+
+  <div class="relative z-10 w-full max-w-5xl px-6 py-12 flex flex-col gap-12">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between">
+      <a routerLink="/"
+        class="flex items-center gap-2 text-gray-400 hover:text-yellow-400 transition-colors text-sm font-medium tracking-wider uppercase">
+        ← Pokelore
+      </a>
+      <span class="text-gray-700 font-mono text-sm">#{{ pokemon.poke_id }}</span>
+    </header>
+
+    <!-- Corpo principal -->
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+
+      <!-- Coluna esquerda: sprite + nome -->
+      <div class="lg:col-span-2 flex flex-col gap-6">
+
+        <!-- Card do sprite -->
+        <div class="rounded-3xl border border-white/10 overflow-hidden" [style.background]="pokemon.color + '12'">
+          <div class="p-8 flex flex-col items-center gap-6">
+            <div class="relative">
+              <img [src]="pokemon.sprite" [alt]="pokemon.name"
+                class="w-56 h-56 drop-shadow-2xl hover:scale-105 transition-transform duration-500">
+              @if (pokemon.spriteShiny) {
+              <img [src]="pokemon.spriteShiny"
+                class="absolute -bottom-4 -right-4 w-24 h-24 opacity-60 hover:opacity-100 transition-opacity"
+                title="Forma shiny">
+              }
+            </div>
+
+            <div class="text-center">
+              <h1 class="text-5xl font-black capitalize">{{ pokemon.name }}</h1>
+              <div class="flex gap-2 justify-center mt-4 flex-wrap">
+                @for (type of pokemon.types; track type) {
+                <span class="px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-widest"
+                  [style.background]="pokemon.color + '30'" [style.color]="pokemon.color"
+                  [style.border]="'1px solid ' + pokemon.color + '50'">
+                  {{ type }}
+                </span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Linha separadora com a cor do tipo -->
+          <div class="h-px w-full"
+            [style.background]="'linear-gradient(to right, transparent, ' + pokemon.color + ', transparent)'"></div>
+
+          <!-- Dados físicos -->
+          <div class="grid grid-cols-2 divide-x divide-white/5">
+            <div class="p-5 text-center">
+              <p class="text-gray-600 text-xs uppercase tracking-widest mb-1">Altura</p>
+              <p class="text-xl font-bold">{{ pokemon.height }} m</p>
+            </div>
+            <div class="p-5 text-center">
+              <p class="text-gray-600 text-xs uppercase tracking-widest mb-1">Peso</p>
+              <p class="text-xl font-bold">{{ pokemon.weight }} kg</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Habilidades -->
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-6 flex flex-col gap-4">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-gray-500">Habilidades</h3>
+          <p class="text-white/90">{{ pokemon.abilities }}</p>
+          @if (pokemon.hiddenAbility) {
+          <div class="flex items-center gap-2 mt-1">
+            <span
+              class="text-xs px-2 py-0.5 rounded-md bg-yellow-400/10 text-yellow-400 border border-yellow-400/20 font-bold uppercase tracking-wide">Oculta</span>
+            <span class="text-gray-400 text-sm">{{ pokemon.hiddenAbility }}</span>
+          </div>
+          }
+        </div>
+
+      </div>
+
+      <!-- Coluna direita: stats + descrição -->
+      <div class="lg:col-span-3 flex flex-col gap-6">
+
+        <!-- Stats -->
+        <div class="rounded-3xl border border-white/10 bg-white/5 p-8 flex flex-col gap-6">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-gray-500">Status Base</h3>
+
+          @for (stat of pokemon.stats; track stat.stat.name) {
+          <div class="flex flex-col gap-2">
+            <div class="flex justify-between items-baseline">
+              <span class="capitalize text-sm text-gray-400">{{ stat.stat.name.replace('-', ' ') }}</span>
+              <span class="font-mono font-bold text-sm" [style.color]="pokemon.color">{{ stat.base_stat }}</span>
+            </div>
+            <div class="h-2 bg-white/5 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-700"
+                [style.width.%]="(stat.base_stat / 150) * 100"
+                [style.background]="'linear-gradient(to right, ' + pokemon.color + '99, ' + pokemon.color + ')'">
+              </div>
+            </div>
+          </div>
+          }
+        </div>
+
+        <!-- Descrição -->
+        @if (species) {
+        <div class="rounded-3xl border border-white/10 bg-white/5 p-8 flex flex-col gap-4">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-gray-500">Sobre</h3>
+          <p class="text-gray-300 leading-relaxed text-[1.05rem]">{{ getDescription() }}</p>
+        </div>
+        }
+
+      </div>
+    </div>
+  </div>
+</div>

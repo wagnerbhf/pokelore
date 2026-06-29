@@ -1,0 +1,55 @@
+@if (chain) {
+<div style="width: 100%; margin-top: 8px;">
+    <p style="color: #4B5563; font-size: 11px; text-transform: uppercase; letter-spacing: 3px; margin: 0 0 20px;">
+        Evolution Chain
+    </p>
+    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <ng-container *ngTemplateOutlet="evoNode; context: { node: chain }"></ng-container>
+    </div>
+</div>
+}
+
+<ng-template #evoNode let-node="node">
+    <!-- Card do pokemon -->
+    <div style="display: flex; align-items: center; gap: 8px;">
+        <div style="
+        display: flex; flex-direction: column; align-items: center; gap: 8px;
+        padding: 12px 16px;
+        border-radius: 16px;
+        border: 1px solid rgba(255,255,255,0.07);
+        background: rgba(255,255,255,0.03);
+        cursor: pointer;
+        transition: all 0.2s;
+        min-width: 90px;
+      " [style.borderColor]="node.name === currentName ? typeColor + '60' : 'rgba(255,255,255,0.07)'"
+            [style.background]="node.name === currentName ? typeColor + '15' : 'rgba(255,255,255,0.03)'"
+            (click)="onSelect(node.name)"
+            (mouseenter)="asEl($event.currentTarget).style.background='rgba(255,255,255,0.07)'; asEl($event.currentTarget).style.transform='translateY(-2px)'"
+            (mouseleave)="asEl($event.currentTarget).style.background = node.name === currentName ? typeColor + '15' : 'rgba(255,255,255,0.03)'; asEl($event.currentTarget).style.transform='translateY(0)'">
+            <img [src]="node.sprite" [alt]="node.name" style="width: 64px; height: 64px; object-fit: contain;">
+            <span style="font-size: 12px; font-weight: 700; text-transform: capitalize; color: rgba(255,255,255,0.85);">
+                {{ node.name | titlecase }}
+            </span>
+        </div>
+
+        <!-- Evoluções ramificadas -->
+        @if (node.evolvesTo.length > 0) {
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+            @for (child of node.evolvesTo; track child.name) {
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <!-- Seta + condição -->
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 80px;">
+                    <span
+                        style="color: #4B5563; font-size: 10px; text-transform: capitalize; text-align: center; line-height: 1.3;">
+                        {{ child.condition || '→' }}
+                    </span>
+                    <span style="color: #374151; font-size: 18px;">→</span>
+                </div>
+                <!-- Próximo nó recursivo -->
+                <ng-container *ngTemplateOutlet="evoNode; context: { node: child }"></ng-container>
+            </div>
+            }
+        </div>
+        }
+    </div>
+</ng-template>

@@ -1,0 +1,117 @@
+<nav style="
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  background: rgba(8, 8, 16, 0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-family: system-ui, -apple-system, sans-serif;
+">
+    <div style="
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  ">
+
+        <!-- Logo -->
+        <a routerLink="/" style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 20px; filter: drop-shadow(0 0 8px #FFD700);">⚡</span>
+            <span style="font-size: 20px; font-weight: 900; letter-spacing: -0.5px;">
+                <span style="color: #FACC15;">POKE</span><span style="color: #EF4444;">LORE</span>
+            </span>
+        </a>
+
+        <!-- Links -->
+        <div style="display: flex; align-items: center; gap: 4px;">
+
+            <a routerLink="/search" routerLinkActive="nav-active" style="
+        display: flex; align-items: center; gap: 7px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        text-decoration: none;
+        color: #9CA3AF;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+      " (mouseenter)="asEl($event.target).style.color='white'; asEl($event.target).style.background='rgba(255,255,255,0.07)'"
+                (mouseleave)="onNavLeave($event)">
+                <span>🔍</span> Search
+            </a>
+
+            <a routerLink="/pokedex" routerLinkActive="nav-active" style="
+        display: flex; align-items: center; gap: 7px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        text-decoration: none;
+        color: #9CA3AF;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+      " (mouseenter)="asEl($event.target).style.color='white'; asEl($event.target).style.background='rgba(255,255,255,0.07)'"
+                (mouseleave)="onNavLeave($event)">
+                <span>📖</span> Pokédex
+            </a>
+
+            <a routerLink="/moves" routerLinkActive="nav-active" style="
+        display: flex; align-items: center; gap: 7px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        text-decoration: none;
+        color: #9CA3AF;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+      " (mouseenter)="asEl($event.target).style.color='white'; asEl($event.target).style.background='rgba(255,255,255,0.07)'"
+                (mouseleave)="onNavLeave($event)">
+                <span>⚔️</span> Moves
+            </a>
+
+            <a routerLink="/items" routerLinkActive="nav-active" style="
+        display: flex; align-items: center; gap: 7px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        text-decoration: none;
+        color: #9CA3AF;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+      " (mouseenter)="asEl($event.target).style.color='white'; asEl($event.target).style.background='rgba(255,255,255,0.07)'"
+                (mouseleave)="onNavLeave($event)">
+                <span>🎒</span> Items
+            </a>
+
+            <a routerLink="/evolutions" routerLinkActive="nav-active" style="
+        display: flex; align-items: center; gap: 7px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        text-decoration: none;
+        color: #9CA3AF;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+      " (mouseenter)="asEl($event.target).style.color='white'; asEl($event.target).style.background='rgba(255,255,255,0.07)'"
+                (mouseleave)="onNavLeave($event)">
+                <span>🔗</span> Evolutions
+            </a>
+
+        </div>
+    </div>
+</nav>
+
+<style>
+    .nav-active {
+        color: white !important;
+        background: rgba(250, 204, 21, 0.08) !important;
+        border-color: rgba(250, 204, 21, 0.2) !important;
+    }
+</style>
