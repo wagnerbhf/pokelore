@@ -6,13 +6,13 @@
 ">
     <div style="max-width: 1100px; margin: 0 auto; padding: 48px 24px;">
 
-        <!-- Título -->
+        <!-- Title -->
         <div style="margin-bottom: 40px;">
             <h1 style="font-size: 36px; font-weight: 900; margin: 0 0 8px; letter-spacing: -1px;">Items</h1>
             <p style="color: #4B5563; margin: 0; font-size: 15px;">Explore all items from the Pokémon universe</p>
         </div>
 
-        <!-- Filtros por categoria -->
+        <!-- Category filters -->
         <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 36px;">
             @for (cat of categories; track cat.id) {
             <button (click)="selectCategory(cat)" style="
@@ -46,7 +46,7 @@
         </div>
         }
 
-        <!-- Grid de itens -->
+        <!-- Item grid -->
         @if (!loading && items.length > 0) {
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;">
             @for (item of items; track item.name) {
@@ -80,7 +80,7 @@
             }
         </div>
 
-        <!-- Paginação -->
+        <!-- Pagination -->
         <div style="display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 48px;">
             <button (click)="prevPage()" [disabled]="currentPage === 0" style="
           padding: 10px 24px;
@@ -124,7 +124,7 @@
     </div>
 </div>
 
-<!-- Modal de detalhe do item -->
+<!-- Item detail modal -->
 @if (selectedItem) {
 <div style="
     position: fixed; inset: 0;
@@ -145,7 +145,7 @@
       flex-direction: column;
       gap: 20px;
     " (click)="$event.stopPropagation()">
-        <!-- Header do modal -->
+        <!-- Modal header -->
         <div style="display: flex; align-items: center; gap: 20px;">
             @if (selectedItem.sprite) {
             <img [src]="selectedItem.sprite" [alt]="selectedItem.name"
@@ -170,10 +170,10 @@
             </div>
         </div>
 
-        <!-- Separador -->
+        <!-- Separator -->
         <div style="height: 1px; background: rgba(255,255,255,0.06);"></div>
 
-        <!-- Custo -->
+        <!-- Cost -->
         @if (selectedItem.cost > 0) {
         <div style="display: flex; align-items: center; gap: 8px;">
             <span style="color: #4B5563; font-size: 13px; text-transform: uppercase; letter-spacing: 2px;">Cost</span>
@@ -181,7 +181,7 @@
         </div>
         }
 
-        <!-- Descrição -->
+        <!-- Description -->
         @if (selectedItem.effect) {
         <div>
             <p
@@ -192,7 +192,7 @@
         </div>
         }
 
-        <!-- Fechar -->
+        <!-- Close -->
         <button (click)="closeItem()" style="
         margin-top: 8px;
         padding: 14px;
