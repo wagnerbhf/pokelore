@@ -65,22 +65,6 @@ Output will be in `dist/pokelore/browser/`.
 
 ---
 
-## 🌐 Deploy on Vercel
-
-1. Push your project to GitHub
-2. Import the repository on [vercel.com](https://vercel.com)
-3. Set the following build settings:
-
-| Setting | Value |
-|---------|-------|
-| Framework | Angular |
-| Build Command | `ng build` |
-| Output Directory | `dist/pokelore/browser` |
-
-4. Click **Deploy** — done ✅
-
----
-
 ## 🗂️ Project Structure
 
 ```
@@ -129,13 +113,3 @@ All data is fetched from **[https://pokeapi.co/api/v2](https://pokeapi.co/api/v2
 | `/version-group?limit=100` | Game list by generation |
 
 ---
-
-## 📄 License
-
-MIT — feel free to fork, modify and use this project.
-
----
-
-<div align="center">
-Made with ❤️ and too many Potions
-</div>
