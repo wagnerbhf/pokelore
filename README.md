@@ -1,59 +1,141 @@
-# Pokelore
+<div align="center">
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.0.6.
+# ⚡ POKELORE
 
-## Development server
+**A modern Pokédex built with Angular 20 + PokeAPI**
 
-To start a local development server, run:
+![Angular](https://img.shields.io/badge/Angular-20-red?style=flat-square&logo=angular)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)
+![PokeAPI](https://img.shields.io/badge/PokeAPI-v2-orange?style=flat-square)
+
+</div>
+
+---
+
+## 🎮 About
+
+Pokelore is a Pokédex web app that consumes the [PokeAPI](https://pokeapi.co/) to bring you detailed information about Pokémon, moves, items and games — all in a clean dark UI.
+
+---
+
+## 📖 Features
+
+| Page | Description |
+|------|-------------|
+| 🔍 **Search** | Search any Pokémon by name or national number. Shows type, stats and evolution chain. |
+| 📖 **Pokédex** | Browse Pokémon by generation (Gen I to Gen IX). Filter by name or number and open a full detail modal. |
+| ⚔️ **Moves** | Full move list with type and damage class filters. Click any move for details. |
+| 🎒 **Items** | Browse items by category (Poké Balls, Medicine, Berries, TMs, Battle). Click for full description. |
+| 🎮 **Games** | All main series Pokémon games organized by generation with region and Pokémon count. |
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- Angular CLI 20
+
+```bash
+npm install -g @angular/cli
+```
+
+### Install dependencies
+
+```bash
+npm install
+```
+
+### Run locally
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open [http://localhost:4200](http://localhost:4200) in your browser.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+### Build for production
 
 ```bash
 ng build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Output will be in `dist/pokelore/browser/`.
 
-## Running unit tests
+---
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+## 🌐 Deploy on Vercel
 
-```bash
-ng test
+1. Push your project to GitHub
+2. Import the repository on [vercel.com](https://vercel.com)
+3. Set the following build settings:
+
+| Setting | Value |
+|---------|-------|
+| Framework | Angular |
+| Build Command | `ng build` |
+| Output Directory | `dist/pokelore/browser` |
+
+4. Click **Deploy** — done ✅
+
+---
+
+## 🗂️ Project Structure
+
+```
+src/app/
+├── core/
+│   └── services/
+│       ├── pokemon.service.ts     # PokeAPI calls for Pokémon data
+│       └── evolution.service.ts   # Evolution chain resolver
+├── shared/
+│   ├── evolution-chain.ts         # Reusable evolution chain component
+│   └── type-colors.ts             # Pokémon type color map
+├── navbar/                        # Responsive navbar with mobile menu
+├── home/                          # Landing page
+├── search/                        # Search page
+├── pokedex/                       # Pokédex by generation
+├── moves/                         # Move list with filters
+├── items/                         # Item browser
+├── games/                         # Game catalog
+└── pokemon-detail/                # Full Pokémon detail page
 ```
 
-## Running end-to-end tests
+---
 
-For end-to-end (e2e) testing, run:
+## 🎨 Tech Stack
 
-```bash
-ng e2e
-```
+- **[Angular 20](https://angular.dev)** — standalone components, signals-ready
+- **[PokeAPI v2](https://pokeapi.co)** — free, open Pokémon REST API
+- **CSS inline** — no Tailwind dependency at runtime, full dark theme
+- **[Vercel](https://vercel.com)** — recommended deployment platform
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+---
 
-## Additional Resources
+## 🔗 API Reference
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+All data is fetched from **[https://pokeapi.co/api/v2](https://pokeapi.co/api/v2)**. No API key required.
+
+| Endpoint | Used for |
+|----------|----------|
+| `/pokemon/{name}` | Pokémon stats, types, sprites |
+| `/pokemon-species/{name}` | Flavor text, evolution chain URL |
+| `/evolution-chain/{id}` | Full evolution tree |
+| `/move?limit=2000` | Full move list |
+| `/type/{name}` | Moves filtered by type |
+| `/item?limit=2000` | Full item list |
+| `/item-pocket/{name}` | Items filtered by category |
+| `/version-group?limit=100` | Game list by generation |
+
+---
+
+## 📄 License
+
+MIT — feel free to fork, modify and use this project.
+
+---
+
+<div align="center">
+Made with ❤️ and too many Potions
+</div>

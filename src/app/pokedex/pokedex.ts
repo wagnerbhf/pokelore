@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { CommonModule, TitleCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { PokemonService } from '../core/services/pokemon.service';
 import { EvolutionChainComponent } from '../shared/evolution-chain';
+import { TYPE_COLORS } from '../shared/type-colors';
 
 interface Generation {
     id: number; roman: string; region: string;
@@ -24,6 +25,8 @@ export class PokedexComponent {
     modalPokemon: any = null;
     loading = false;
     filterText = '';
+    dropdownOpen = false;
+    selectedPokemon = '';
 
     generations: Generation[] = [
         { id: 1, roman: 'I', region: 'Kanto', start: 1, end: 151, color: '#EF4444', emoji: '🔴' },
@@ -39,8 +42,21 @@ export class PokedexComponent {
 
     constructor(private http: HttpClient, private pokemonService: PokemonService) { }
 
+    // Fecha dropdown ao clicar fora
+    @HostListener('document:click', ['$event'])
+    onDocumentClick(event: MouseEvent) {
+        const target = event.target as HTMLElement;
+        if (!target.closest('[data-dropdown]')) {
+            this.dropdownOpen = false;
+        }
+    }
+
     asEl(target: EventTarget | null): HTMLElement {
         return target as HTMLElement;
+    }
+
+    typeColor(type: string): string {
+        return TYPE_COLORS[type] || '#9CA3AF';
     }
 
     get filteredList(): PokemonEntry[] {
@@ -55,6 +71,8 @@ export class PokedexComponent {
         this.selectedGen = gen;
         this.pokemonList = [];
         this.filterText = '';
+        this.selectedPokemon = '';
+        this.dropdownOpen = false;
         this.loading = true;
 
         const limit = gen.end - gen.start + 1;
@@ -70,9 +88,29 @@ export class PokedexComponent {
             });
     }
 
-    onSelectPokemon(event: Event) {
-        const name = (event.target as HTMLSelectElement).value;
-        if (name) this.loadModalPokemon(name);
+    toggleDropdown() {
+        this.dropdownOpen = !this.dropdownOpen;
+        if (this.dropdownOpen) {
+            // Foca o input de busca após abrir
+            setTimeout(() => {
+                const input = document.querySelector('[data-dropdown] input') as HTMLInputElement;
+                input?.focus();
+            }, 50);
+        } else {
+            this.filterText = '';
+        }
+    }
+
+    closeDropdown() {
+        this.dropdownOpen = false;
+        this.filterText = '';
+    }
+
+    selectPokemon(p: PokemonEntry) {
+        this.selectedPokemon = `#${p.id.toString().padStart(3, '0')} — ${p.name.charAt(0).toUpperCase() + p.name.slice(1)}`;
+        this.dropdownOpen = false;
+        this.filterText = '';
+        this.loadModalPokemon(p.name);
     }
 
     loadModalPokemon(name: string) {
@@ -88,6 +126,6 @@ export class PokedexComponent {
     goToRandom() {
         if (!this.filteredList.length) return;
         const random = this.filteredList[Math.floor(Math.random() * this.filteredList.length)];
-        this.loadModalPokemon(random.name);
+        this.selectPokemon(random);
     }
 }

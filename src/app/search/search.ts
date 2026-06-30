@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { PokemonService } from '../core/services/pokemon.service';
 import { EvolutionChainComponent } from '../shared/evolution-chain';
 import { HttpClient } from '@angular/common/http';
+import { TYPE_COLORS } from '../shared/type-colors';
 
 @Component({
     selector: 'app-search',
@@ -29,6 +30,10 @@ export class SearchComponent {
 
     asEl(target: EventTarget | null): HTMLElement {
         return target as HTMLElement;
+    }
+
+    typeColor(type: string): string {
+        return TYPE_COLORS[type] || '#9CA3AF';
     }
 
     search() {
@@ -66,7 +71,6 @@ export class SearchComponent {
             this.species = null;
             this.description = '';
 
-            // Carrega descrição da espécie
             this.pokemonService.getSpecies(name).subscribe(speciesData => {
                 this.species = speciesData;
                 const ptEntry = speciesData.flavor_text_entries?.find((e: any) => e.language.name === 'pt-BR');

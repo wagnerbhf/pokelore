@@ -1,0 +1,139 @@
+<div
+    style="min-height: calc(100vh - 64px); background: #080810; color: white; font-family: system-ui, -apple-system, sans-serif; position: relative; z-index: 1;">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 48px 24px;">
+
+        <div style="margin-bottom: 48px;">
+            <h1 style="font-size: 36px; font-weight: 900; margin: 0 0 8px; letter-spacing: -1px;">Games</h1>
+            <p style="color: #4B5563; margin: 0; font-size: 15px;">All main series Pokémon games</p>
+        </div>
+
+        @if (loading) {
+        <div style="display: flex; align-items: center; justify-content: center; padding: 80px 0;">
+            <span style="color: #4B5563; font-size: 15px;">Loading games...</span>
+        </div>
+        }
+
+        @if (!loading && games.length > 0) {
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;">
+            @for (game of games; track game.id) {
+            <div style="
+          border-radius: 20px; border: 1px solid rgba(255,255,255,0.07);
+          background: rgba(255,255,255,0.03); overflow: hidden;
+          cursor: pointer; transition: all 0.2s;
+        " (click)="openGame(game)"
+                (mouseenter)="asEl($event.currentTarget).style.background='rgba(255,255,255,0.06)'; asEl($event.currentTarget).style.transform='translateY(-2px)'; asEl($event.currentTarget).style.borderColor='rgba(255,255,255,0.15)'"
+                (mouseleave)="asEl($event.currentTarget).style.background='rgba(255,255,255,0.03)'; asEl($event.currentTarget).style.transform='translateY(0)'; asEl($event.currentTarget).style.borderColor='rgba(255,255,255,0.07)'">
+                <div style="height: 3px;" [style.background]="generationColor(game.generation)"></div>
+                <div style="padding: 24px;">
+                    <div
+                        style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px;">
+                        <div>
+                            <p
+                                style="color: #4B5563; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; margin: 0 0 6px;">
+                                {{ game.generation }}
+                            </p>
+                            <h3
+                                style="font-size: 20px; color:#9CA3AF; font-weight: 800; margin: 0; text-transform: capitalize;">
+                                {{ game.name }}
+                            </h3>
+                        </div>
+                        <span style="font-size: 28px; flex-shrink: 0;">🎮</span>
+                    </div>
+
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        @for (version of game.versions; track version) {
+                        <span style="
+                padding: 4px 12px; border-radius: 6px; font-size: 11px;
+                font-weight: 700; text-transform: capitalize; letter-spacing: 1px;
+                background: rgba(255,255,255,0.06); color: #9CA3AF;
+                border: 1px solid rgba(255,255,255,0.08);
+              ">{{ version }}</span>
+                        }
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+        }
+
+    </div>
+</div>
+
+<!-- Modal -->
+@if (selectedGame) {
+<div style="position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); z-index: 300; display: flex; align-items: center; justify-content: center; padding: 24px;"
+    (click)="closeGame()">
+    <div style="background: #0f0f1e; border: 1px solid rgba(255,255,255,0.1); border-radius: 28px; width: 100%; max-width: 600px; max-height: 88vh; overflow-y: auto; position: relative;"
+        (click)="$event.stopPropagation()">
+
+        <div style="height: 3px; border-radius: 28px 28px 0 0;"
+            [style.background]="generationColor(selectedGame.generation)"></div>
+
+        <div style="padding: 36px; position: relative;">
+            <button (click)="closeGame()" style="
+          position: absolute; top: 20px; right: 20px; width: 36px; height: 36px;
+          border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+          background: rgba(255,255,255,0.05); color: #6B7280; font-size: 18px;
+          cursor: pointer; display: flex; align-items: center; justify-content: center;
+          transition: all 0.2s; font-family: inherit;"
+                (mouseenter)="asEl($event.target).style.color='white'; asEl($event.target).style.background='rgba(255,255,255,0.1)'"
+                (mouseleave)="asEl($event.target).style.color='#6B7280'; asEl($event.target).style.background='rgba(255,255,255,0.05)'">✕</button>
+
+            <div style="margin-bottom: 24px;">
+                <p
+                    style="color: #4B5563; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; margin: 0 0 8px;">
+                    {{ selectedGame.generation }}</p>
+                <h2
+                    style="font-size: 32px; color:#9CA3AF; font-weight: 900; margin: 0 0 16px; text-transform: capitalize;">
+                    {{selectedGame.name }}</h2>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    @for (version of selectedGame.versions; track version) {
+                    <span style="
+              padding: 6px 16px; border-radius: 8px; font-size: 12px;
+              font-weight: 700; text-transform: capitalize; letter-spacing: 1px;
+            " [style.background]="generationColor(selectedGame.generation) + '20'"
+                        [style.color]="generationColor(selectedGame.generation)"
+                        [style.border]="'1px solid ' + generationColor(selectedGame.generation) + '40'">{{ version
+                        }}</span>
+                    }
+                </div>
+            </div>
+
+            <div style="height: 1px; background: rgba(255,255,255,0.06); margin-bottom: 24px;"></div>
+
+            <!-- Pokémon count e region -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                <div
+                    style="padding: 20px; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); text-align: center;">
+                    <p
+                        style="color: #4B5563; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 8px;">
+                        Region</p>
+                    <p style="font-size: 20px; color:#9CA3AF; font-weight: 800; margin: 0; text-transform: capitalize;">
+                        {{selectedGame.region }}</p>
+                </div>
+                <div
+                    style="padding: 20px; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); text-align: center;">
+                    <p
+                        style="color: #4B5563; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 8px;">
+                        Pokémon</p>
+                    <p style="font-size: 20px; font-weight: 800; margin: 0;"
+                        [style.color]="generationColor(selectedGame.generation)">{{ selectedGame.pokemonCount }}</p>
+                </div>
+            </div>
+
+            <!-- Descrição -->
+            @if (selectedGame.description) {
+            <div
+                style="padding: 20px; border-radius: 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                <p
+                    style="color: #4B5563; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 10px;">
+                    About</p>
+                <p style="color: rgba(255,255,255,0.7); line-height: 1.8; font-size: 15px; margin: 0;">{{
+                    selectedGame.description }}</p>
+            </div>
+            }
+
+        </div>
+    </div>
+</div>
+}

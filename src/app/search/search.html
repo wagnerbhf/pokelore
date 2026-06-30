@@ -13,22 +13,18 @@
 ">
     <div style="width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 32px;">
 
-        <!-- Title -->
         <div style="text-align: center;">
-            <h1 style="font-size: 32px; color: #9CA3AF; font-weight: 900; margin: 0 0 8px; letter-spacing: -1px;">
-                Search</h1>
+            <h1 style="font-size: 32px; font-weight: 900; margin: 0 0 8px; letter-spacing: -1px;">Search</h1>
             <p style="color: #4B5563; margin: 0; font-size: 15px;">Type a name or national number</p>
         </div>
 
-        <!-- Search field -->
         <div style="display: flex; gap: 12px;">
             <input type="text" [(ngModel)]="searchTerm" (keyup.enter)="search()"
-                placeholder="e.g. pikachu, charizard, 25..." style="
+                placeholder="Ex: pikachu, charizard, 25..." style="
           flex: 1; box-sizing: border-box;
           background: rgba(255,255,255,0.04);
           border: 1px solid rgba(255,255,255,0.1);
-          border-radius: 16px;
-          padding: 18px 24px;
+          border-radius: 16px; padding: 18px 24px;
           font-size: 16px; color: white;
           outline: none; font-family: inherit; transition: all 0.3s;
         " (focus)="asEl($event.target).style.borderColor='rgba(250,204,21,0.6)'; asEl($event.target).style.boxShadow='0 0 0 4px rgba(250,204,21,0.08)'"
@@ -39,19 +35,16 @@
           border: none; border-radius: 16px;
           color: white; font-weight: 800; font-size: 15px;
           cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
-          transition: all 0.2s;
-          box-shadow: 0 4px 20px rgba(239,68,68,0.35);
+          transition: all 0.2s; box-shadow: 0 4px 20px rgba(239,68,68,0.35);
           font-family: inherit; white-space: nowrap;
         " (mouseenter)="asEl($event.target).style.transform='translateY(-2px)'; asEl($event.target).style.boxShadow='0 8px 28px rgba(239,68,68,0.5)'"
                 (mouseleave)="asEl($event.target).style.transform='translateY(0)'; asEl($event.target).style.boxShadow='0 4px 20px rgba(239,68,68,0.35)'">Search</button>
         </div>
 
-        <!-- Loading -->
         @if (loading) {
         <div style="text-align: center; color: #4B5563; font-size: 15px;">Searching...</div>
         }
 
-        <!-- Error -->
         @if (error) {
         <div
             style="text-align: center; padding: 20px; border-radius: 14px; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2);">
@@ -59,7 +52,6 @@
         </div>
         }
 
-        <!-- Result -->
         @if (pokemon) {
         <div
             style="border-radius: 24px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); overflow: hidden;">
@@ -67,8 +59,6 @@
 
             <div
                 style="padding: 32px; display: flex; align-items: center; gap: 32px; flex-wrap: wrap; justify-content: center;">
-
-                <!-- Sprite -->
                 <div style="
           width: 160px; height: 160px; border-radius: 18px;
           display: flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -79,26 +69,28 @@
                         (mouseleave)="asEl($event.target).style.transform='scale(1)'">
                 </div>
 
-                <!-- Info -->
                 <div style="flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 16px;">
                     <div>
                         <span style="color: #4B5563; font-family: monospace; font-size: 13px;">#{{ pokemon.poke_id
                             }}</span>
                         <h2
-                            style="font-size: 36px; color: #9CA3AF; font-weight: 900; margin: 4px 0 0; text-transform: capitalize; letter-spacing: -1px;">
+                            style="font-size: 36px; font-weight: 900; margin: 4px 0 0; text-transform: capitalize; letter-spacing: -1px;">
                             {{ pokemon.name }}
                         </h2>
                     </div>
+
+                    <!-- Tags com cor individual por tipo -->
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         @for (type of pokemon.types; track type) {
                         <span
                             style="padding: 5px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;"
-                            [style.background]="pokemon.color + '25'" [style.color]="pokemon.color"
-                            [style.border]="'1px solid ' + pokemon.color + '50'">
+                            [style.background]="typeColor(type) + '25'" [style.color]="typeColor(type)"
+                            [style.border]="'1px solid ' + typeColor(type) + '50'">
                             {{ type }}
                         </span>
                         }
                     </div>
+
                     <button (click)="openModal()" style="
               align-self: flex-start; padding: 12px 24px;
               border: none; border-radius: 12px;
@@ -111,7 +103,6 @@
                 </div>
             </div>
 
-            <!-- Evolution chain -->
             @if (evoChain) {
             <div style="padding: 0 32px 32px;">
                 <div style="height: 1px; background: rgba(255,255,255,0.06); margin-bottom: 24px;"></div>
@@ -127,47 +118,35 @@
     </div>
 </div>
 
-<!-- Details modal -->
+<!-- Modal -->
 @if (modalPokemon) {
 <div style="position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); z-index: 300; display: flex; align-items: center; justify-content: center; padding: 24px;"
     (click)="closeModal()">
     <div style="
-      background: #0f0f1e;
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 28px;
-      width: 100%; max-width: 700px;
-      max-height: 88vh;
-      overflow-y: auto;
-      position: relative;
+      background: #0f0f1e; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 28px; width: 100%; max-width: 700px;
+      max-height: 88vh; overflow-y: auto; position: relative;
     " (click)="$event.stopPropagation()">
-        <!-- Color bar -->
-        <div style="height: 3px; border-radius: 28px 28px 0 0;" [style.background]="modalPokemon.color"></div>
 
-        <!-- Background glow -->
+        <div style="height: 3px; border-radius: 28px 28px 0 0;" [style.background]="modalPokemon.color"></div>
         <div style="position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 400px; height: 300px; pointer-events: none; opacity: 0.08; border-radius: 50%;"
-            [style.background]="'radial-gradient(ellipse, ' + modalPokemon.color + ', transparent)'">
-        </div>
+            [style.background]="'radial-gradient(ellipse, ' + modalPokemon.color + ', transparent)'"></div>
 
         <div style="padding: 36px; position: relative;">
 
-            <!-- Close -->
             <button (click)="closeModal()" style="
           position: absolute; top: 20px; right: 20px;
           width: 36px; height: 36px; border-radius: 10px;
-          border: 1px solid rgba(255,255,255,0.1);
-          background: rgba(255,255,255,0.05);
-          color: #6B7280; font-size: 18px;
-          cursor: pointer; display: flex; align-items: center; justify-content: center;
-          transition: all 0.2s; font-family: inherit;
-        " (mouseenter)="asEl($event.target).style.color='white'; asEl($event.target).style.background='rgba(255,255,255,0.1)'"
+          border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05);
+          color: #6B7280; font-size: 18px; cursor: pointer;
+          display: flex; align-items: center; justify-content: center;
+          transition: all 0.2s; font-family: inherit;"
+                (mouseenter)="asEl($event.target).style.color='white'; asEl($event.target).style.background='rgba(255,255,255,0.1)'"
                 (mouseleave)="asEl($event.target).style.color='#6B7280'; asEl($event.target).style.background='rgba(255,255,255,0.05)'">✕</button>
 
-            <!-- Header: sprite + info -->
             <div style="display: flex; gap: 32px; align-items: center; flex-wrap: wrap; margin-bottom: 32px;">
-                <div style="
-          width: 140px; height: 140px; border-radius: 20px; flex-shrink: 0;
-          display: flex; align-items: center; justify-content: center;
-        " [style.background]="modalPokemon.color + '18'">
+                <div style="width: 140px; height: 140px; border-radius: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;"
+                    [style.background]="modalPokemon.color + '18'">
                     <img [src]="modalPokemon.sprite" [alt]="modalPokemon.name"
                         style="width: 120px; height: 120px; object-fit: contain; transition: transform 0.3s;"
                         (mouseenter)="asEl($event.target).style.transform='scale(1.08)'"
@@ -179,16 +158,16 @@
                         <span style="color: #4B5563; font-family: monospace; font-size: 13px;">#{{ modalPokemon.poke_id
                             }}</span>
                         <h2
-                            style="font-size: 36px; font-weight: 900; color: #9CA3AF; margin: 4px 0 0; text-transform: capitalize; letter-spacing: -1px;">
-                            {{ modalPokemon.name }}
-                        </h2>
+                            style="font-size: 36px; font-weight: 900; margin: 4px 0 0; text-transform: capitalize; letter-spacing: -1px;">
+                            {{ modalPokemon.name }}</h2>
                     </div>
+                    <!-- Tags com cor individual por tipo -->
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         @for (type of modalPokemon.types; track type) {
                         <span
                             style="padding: 5px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;"
-                            [style.background]="modalPokemon.color + '25'" [style.color]="modalPokemon.color"
-                            [style.border]="'1px solid ' + modalPokemon.color + '50'">
+                            [style.background]="typeColor(type) + '25'" [style.color]="typeColor(type)"
+                            [style.border]="'1px solid ' + typeColor(type) + '50'">
                             {{ type }}
                         </span>
                         }
@@ -210,7 +189,6 @@
                 </div>
             </div>
 
-            <!-- Stats -->
             <div style="margin-bottom: 28px;">
                 <p
                     style="color: #4B5563; font-size: 11px; text-transform: uppercase; letter-spacing: 3px; margin: 0 0 16px;">
@@ -236,7 +214,6 @@
                 </div>
             </div>
 
-            <!-- Description -->
             @if (species) {
             <div
                 style="margin-bottom: 28px; padding: 20px; border-radius: 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
@@ -248,13 +225,13 @@
             </div>
             }
 
-            <!-- Evolution chain -->
             <div style="border-top: 1px solid rgba(255,255,255,0.06); padding-top: 24px;">
                 <app-evolution-chain [pokemonName]="modalPokemon.name.toLowerCase()"
                     [currentName]="modalPokemon.name.toLowerCase()" [typeColor]="modalPokemon.color"
                     (selectPokemon)="loadModalPokemon($event)">
                 </app-evolution-chain>
             </div>
+
         </div>
     </div>
 </div>

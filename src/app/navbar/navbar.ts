@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
@@ -9,8 +9,26 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
     styleUrls: ['./navbar.scss'],
 })
 export class NavbarComponent {
+    mobileMenuOpen = false;
+
+    // Fecha o menu mobile automaticamente se a tela for redimensionada para o modo desktop
+    @HostListener('window:resize', [])
+    onResize() {
+        if (window.innerWidth > 720 && this.mobileMenuOpen) {
+            this.mobileMenuOpen = false;
+        }
+    }
+
     asEl(target: EventTarget | null): HTMLElement {
         return target as HTMLElement;
+    }
+
+    toggleMobileMenu() {
+        this.mobileMenuOpen = !this.mobileMenuOpen;
+    }
+
+    closeMobileMenu() {
+        this.mobileMenuOpen = false;
     }
 
     onNavLeave(event: MouseEvent) {

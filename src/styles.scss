@@ -1,5 +1,13 @@
 @use 'tailwindcss';
 
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #080810;
+  min-height: 100%;
+}
+
 /* Cores Pokémon */
 :root {
   --fire: #FF4500;

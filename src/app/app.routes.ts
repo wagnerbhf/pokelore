@@ -5,6 +5,7 @@ import { SearchComponent } from './search/search';
 import { PokedexComponent } from './pokedex/pokedex';
 import { ItemsComponent } from './items/items';
 import { MovesComponent } from './moves/moves';
+import { GamesComponent } from './games/games';
 
 export const routes: Routes = [
     { path: '', component: HomeComponent },
@@ -12,6 +13,7 @@ export const routes: Routes = [
     { path: 'pokedex', component: PokedexComponent },
     { path: 'items', component: ItemsComponent },
     { path: 'moves', component: MovesComponent },
+    { path: 'games', component: GamesComponent },
     { path: 'pokemon/:name', component: PokemonDetailComponent },
     { path: '**', redirectTo: '' }
 ];
